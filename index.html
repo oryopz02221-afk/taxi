@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>흥업 탈출 택시 팟 & 실시간 버스 알리미</title>
+  <title>택시팟</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -32,7 +32,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
-            흥업 탈출 알리미
+            택시팟
           </h1>
           <p class="text-[11px] text-slate-500 font-medium">실시간 버스 배차 &amp; 택시 동승 팟</p>
         </div>
@@ -79,20 +79,6 @@
       <!-- 버스 도착 카드 리스트 -->
       <div id="busListContainer" class="space-y-2.5">
         <!-- JS에서 동적 생성 -->
-      </div>
-
-      <!-- AI 최적 이동 플랜 추천 영역 (/api/plan 연동) -->
-      <div class="mt-3.5 pt-3 border-t border-slate-100">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <span>✨ AI 흥업 탈출 플랜</span>
-          </span>
-          <button onclick="requestAiPlan()" id="aiPlanBtn" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white transition active:scale-95">
-            지금 최적 경로 추천받기
-          </button>
-        </div>
-        <div id="aiPlanBox" class="hidden mt-2.5 p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-100 text-xs text-slate-800 leading-relaxed whitespace-pre-line">
-        </div>
       </div>
 
       <!-- ② 2단계 핵심 기능: 배차 간격 20분 이상 시 자동 노출되는 택시 팟 유도 배너 -->
@@ -532,64 +518,6 @@
         alertText.textContent = `다음 버스(${buses[0].routeNo}번)까지 ${fastestMin}분 남았습니다! 지금 '${currentStop}' 출발 택시 팟을 모으면 1인당 약 2,750원에 이동할 수 있어요.`;
       } else {
         alertBanner.classList.add('hidden');
-      }
-    }
-
-    /**
-     * ============================================================================
-     * 3-1. Vercel Serverless Function (/api/plan) 호출
-     * ============================================================================
-     */
-    async function requestAiPlan() {
-      const btn = document.getElementById('aiPlanBtn');
-      const box = document.getElementById('aiPlanBox');
-      const currentStop = BUS_STOPS.find(s => s.id === state.selectedStopId)?.name || '연세대 정문';
-      const targetDest = state.destFilter === 'ALL' ? '원주역' : state.destFilter;
-      const openPots = state.pots
-        .filter(p => p.status === '모집중')
-        .map(p => ({
-          departure: p.departure,
-          destination: p.destination,
-          target_time: p.target_time,
-          remain: Number(p.max_people) - Number(p.current_people)
-        }));
-
-      btn.disabled = true;
-      btn.textContent = '분석 중...';
-      box.classList.remove('hidden');
-      box.textContent = '🤖 실시간 버스 배차와 택시 팟 현황을 분석하고 있습니다...';
-
-      try {
-        const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-        const res = await fetch('/api/plan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            stopName: currentStop,
-            destination: targetDest,
-            buses: state.currentBuses,
-            openPots,
-            currentTime: nowStr
-          })
-        });
-
-        const data = await res.json();
-        if (res.ok && data.status === 'success') {
-          box.textContent = data.plan;
-        } else {
-          throw new Error(data.message || 'API 호출 실패');
-        }
-      } catch (err) {
-        console.warn('/api/plan 호출 실패 (로컬 미리보기 환경 등):', err);
-        const fastest = state.currentBuses[0]?.arrTimeMin;
-        if (fastest && fastest >= 20) {
-          box.textContent = `🚕 현재 '${currentStop}' 기준 다음 버스까지 ${fastest}분이나 남았어요!\n아래 모집 중인 택시 팟에 합류하거나 새 팟을 열면 1인당 약 2,750원으로 훨씬 빠르게 탈출할 수 있습니다.`;
-        } else {
-          box.textContent = `🚌 곧 도착하는 버스가 있어 가성비 좋게 이동할 수 있어요!\n만약 열차 시간이 촉박하다면 아래 '${targetDest}' 방면 택시 팟을 확인해보세요.`;
-        }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '다시 추천받기';
       }
     }
 
