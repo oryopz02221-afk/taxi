@@ -5,11 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>택시팟</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+    // 초기 로드 시 다크모드 깜빡임 방지
+    if (localStorage.getItem('taxipot_theme') === 'dark' || (!('taxipot_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background-color: #f8fafc;
     }
     /* 스크롤바 숨김 유틸리티 (모바일 가로 칩 스크롤용) */
     .no-scrollbar::-webkit-scrollbar {
@@ -21,31 +31,40 @@
     }
   </style>
 </head>
-<body class="text-slate-800 antialiased pb-24">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased pb-24 transition-colors duration-200">
 
   <!-- 상단 네비게이션 바 -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
-    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-xs">
           🚕
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+          <h1 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
             택시팟
           </h1>
-          <p class="text-[11px] text-slate-500 font-medium">실시간 버스 배차 &amp; 택시 동승 팟</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">실시간 버스 &amp; 동승 모집</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
         <!-- 현재 연동 상태 뱃지 -->
-        <span id="modeBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+        <span id="modeBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
           데모 모드
         </span>
+        <!-- 다크모드 토글 버튼 -->
+        <button onclick="toggleDarkMode()" aria-label="다크모드 전환" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
         <!-- API/시트 연동 설정 모달 열기 버튼 -->
-        <button onclick="openSettingsModal()" aria-label="API 및 시트 설정" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:scale-95 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button onclick="openSettingsModal()" aria-label="API 및 시트 설정" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
@@ -57,14 +76,14 @@
   <main class="max-w-2xl mx-auto px-4 pt-5 space-y-6">
 
     <!-- ① 섹션 1: TAGO 실시간 버스 도착 정보 -->
-    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 transition-colors">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold">🚌</span>
-          <h2 class="font-bold text-slate-900 text-sm sm:text-base">실시간 버스 도착 정보 (TAGO)</h2>
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <h2 class="font-bold text-slate-900 dark:text-white text-sm">실시간 버스 도착</h2>
         </div>
-        <button onclick="refreshBusInfo()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">
-          <svg id="busRefreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button onclick="refreshBusInfo()" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="busRefreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           새로고침
@@ -72,76 +91,76 @@
       </div>
 
       <!-- 흥업 주요 정류장 선택 탭 -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3" id="stopSelector">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3" id="stopSelector">
         <!-- JS에서 정류장 버튼 렌더링 -->
       </div>
 
       <!-- 버스 도착 카드 리스트 -->
-      <div id="busListContainer" class="space-y-2.5">
+      <div id="busListContainer" class="space-y-2">
         <!-- JS에서 동적 생성 -->
       </div>
 
       <!-- ② 2단계 핵심 기능: 배차 간격 20분 이상 시 자동 노출되는 택시 팟 유도 배너 -->
-      <div id="taxiAlertBanner" class="hidden mt-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 p-4 text-white shadow-md">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md mb-1.5">
-              ⚡ 배차 간격 경고
-            </div>
-            <p id="taxiAlertText" class="text-sm font-bold leading-snug">
+      <div id="taxiAlertBanner" class="hidden mt-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-800/60 p-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              ⚡ 배차 대기 길음
+            </span>
+            <p id="taxiAlertText" class="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-relaxed">
               다음 버스까지 26분 남았습니다! 지금 택시 팟을 모으면 1인당 약 2,750원에 원주역까지 바로 갑니다.
             </p>
           </div>
+          <button onclick="openCreateModalWithPreset()" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition active:scale-95">
+            팟 모집하기 →
+          </button>
         </div>
-        <button onclick="openCreateModalWithPreset()" class="mt-3 w-full sm:w-auto bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition active:scale-95">
-          지금 바로 택시 팟 모집하기 →
-        </button>
       </div>
     </section>
 
-    <!-- ② 섹션 2: 흥업 탈출 택시 동승 모집 게시판 (Google Sheets 연동) -->
-    <section class="space-y-3.5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 class="font-extrabold text-slate-900 text-base sm:text-lg flex items-center gap-2">
-            <span>🚕 택시 동승 팟 모집</span>
-            <span id="potCountBadge" class="text-xs font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">0건</span>
-          </h2>
-          <p class="text-xs text-slate-500 mt-0.5">원하는 시간대의 팟에 참여하거나 직접 방을 만들어보세요.</p>
+    <!-- ② 섹션 2: 택시 동승 모집 게시판 (Google Sheets 연동) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 dark:text-white text-base">동승 팟 목록</h2>
+          <span id="potCountBadge" class="text-[11px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-full">0건</span>
         </div>
 
         <!-- 상태 필터 (전체 / 모집중만) -->
-        <div class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-xl self-start">
-          <button onclick="setFilter('OPEN')" id="filterOpenBtn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">
-            모집중만
+        <div class="flex items-center gap-1 bg-slate-200/70 dark:bg-slate-800 p-0.5 rounded-xl">
+          <button onclick="setFilter('OPEN')" id="filterOpenBtn" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs transition">
+            모집중
           </button>
-          <button onclick="setFilter('ALL')" id="filterAllBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
-            전체보기
+          <button onclick="setFilter('FAV')" id="filterFavBtn" class="text-xs font-medium px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+            ★ 즐겨찾기
+          </button>
+          <button onclick="setFilter('ALL')" id="filterAllBtn" class="text-xs font-medium px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+            전체
           </button>
         </div>
       </div>
 
       <!-- 목적지 퀵 필터 칩 -->
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="destFilterChips">
-        <button onclick="setDestFilter('ALL')" data-dest="ALL" class="dest-chip active px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-white whitespace-nowrap transition">
-          전체 목적지
+        <button onclick="setDestFilter('ALL')" data-dest="ALL" class="dest-chip active px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 dark:bg-indigo-600 text-white whitespace-nowrap transition">
+          전체
         </button>
-        <button onclick="setDestFilter('원주역')" data-dest="원주역" class="dest-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition">
-          🚄 원주역 (~2,750원)
+        <button onclick="setDestFilter('원주역')" data-dest="원주역" class="dest-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          원주역 (~2,750원)
         </button>
-        <button onclick="setDestFilter('만종역')" data-dest="만종역" class="dest-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition">
-          🚄 만종역 (~3,000원)
+        <button onclick="setDestFilter('만종역')" data-dest="만종역" class="dest-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          만종역 (~3,000원)
         </button>
-        <button onclick="setDestFilter('원주시외버스터미널')" data-dest="원주시외버스터미널" class="dest-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition">
-          🚌 시외버스터미널 (~2,375원)
+        <button onclick="setDestFilter('원주시외버스터미널')" data-dest="원주시외버스터미널" class="dest-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          시외버스터미널 (~2,375원)
         </button>
-        <button onclick="setDestFilter('단계동/시내')" data-dest="단계동/시내" class="dest-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition">
-          🏙️ 단계동/시내 (~2,250원)
+        <button onclick="setDestFilter('단계동/시내')" data-dest="단계동/시내" class="dest-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          단계동/시내 (~2,250원)
         </button>
       </div>
 
       <!-- 택시 팟 카드 목록 -->
-      <div id="potListContainer" class="space-y-3">
+      <div id="potListContainer" class="space-y-2.5">
         <!-- JS에서 렌더링 -->
       </div>
     </section>
@@ -151,21 +170,21 @@
   <!-- 하단 고정 플로팅 액션 버튼 (택시 팟 만들기) -->
   <div class="fixed bottom-5 inset-x-0 z-30 px-4 pointer-events-none">
     <div class="max-w-2xl mx-auto flex justify-end">
-      <button onclick="openCreateModal()" class="pointer-events-auto flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-sm px-5 py-3.5 rounded-2xl shadow-lg shadow-indigo-600/30 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <button onclick="openCreateModal()" class="pointer-events-auto flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-lg shadow-indigo-600/25 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        <span>택시 팟 모집하기</span>
+        <span>팟 모집하기</span>
       </button>
     </div>
   </div>
 
   <!-- [모달 1] 새 택시 팟 등록 모달 -->
-  <div id="createModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl transform transition-all max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="text-lg font-extrabold text-slate-900">🚕 새 택시 팟 등록</h3>
-        <button onclick="closeCreateModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+  <div id="createModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl transform transition-all max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">새 택시 팟 등록</h3>
+        <button onclick="closeCreateModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200">
           ✕
         </button>
       </div>
@@ -173,8 +192,8 @@
       <form id="createPotForm" onsubmit="handleCreatePot(event)" class="mt-4 space-y-4">
         <!-- 출발지 선택 및 직접 입력 -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">출발지 (직접 입력 또는 선택)</label>
-          <input type="text" id="inputDeparture" list="departureOptions" required placeholder="예: 연세대 정문, 매지리 원룸촌 등 직접 입력" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">출발지</label>
+          <input type="text" id="inputDeparture" list="departureOptions" required placeholder="예: 연세대 정문, 매지리 원룸촌 등 직접 입력" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-sm font-medium focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none" />
           <datalist id="departureOptions">
             <option value="연세대 정문"></option>
             <option value="연세대 백운관 앞"></option>
@@ -183,18 +202,18 @@
             <option value="흥업사거리"></option>
           </datalist>
           <div class="flex flex-wrap gap-1.5 mt-1.5">
-            <button type="button" onclick="setDepartureInput('연세대 정문')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition">연세대 정문</button>
-            <button type="button" onclick="setDepartureInput('연세대 백운관 앞')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition">백운관 앞</button>
-            <button type="button" onclick="setDepartureInput('한라대 정문')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition">한라대 정문</button>
-            <button type="button" onclick="setDepartureInput('강릉원주대 정문')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition">강릉원주대</button>
-            <button type="button" onclick="setDepartureInput('흥업사거리')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition">흥업사거리</button>
+            <button type="button" onclick="setDepartureInput('연세대 정문')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">연세대 정문</button>
+            <button type="button" onclick="setDepartureInput('연세대 백운관 앞')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">백운관 앞</button>
+            <button type="button" onclick="setDepartureInput('한라대 정문')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">한라대 정문</button>
+            <button type="button" onclick="setDepartureInput('강릉원주대 정문')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">강릉원주대</button>
+            <button type="button" onclick="setDepartureInput('흥업사거리')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">흥업사거리</button>
           </div>
         </div>
 
         <!-- 목적지 선택 및 직접 입력 -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">목적지 (직접 입력 또는 선택)</label>
-          <input type="text" id="inputDestination" list="destinationOptions" oninput="updateFareEstimate()" required placeholder="예: 원주역, 무실동, 혁신도시 등 직접 입력" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">목적지</label>
+          <input type="text" id="inputDestination" list="destinationOptions" oninput="updateFareEstimate()" required placeholder="예: 원주역, 무실동, 혁신도시 등 직접 입력" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-sm font-medium focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none" />
           <datalist id="destinationOptions">
             <option value="원주역"></option>
             <option value="만종역"></option>
@@ -202,12 +221,12 @@
             <option value="단계동/시내"></option>
           </datalist>
           <div class="flex flex-wrap gap-1.5 mt-1.5">
-            <button type="button" onclick="setDestinationInput('원주역')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition">원주역</button>
-            <button type="button" onclick="setDestinationInput('만종역')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition">만종역</button>
-            <button type="button" onclick="setDestinationInput('원주시외버스터미널')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition">시외버스터미널</button>
-            <button type="button" onclick="setDestinationInput('단계동/시내')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition">단계동/시내</button>
+            <button type="button" onclick="setDestinationInput('원주역')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">원주역</button>
+            <button type="button" onclick="setDestinationInput('만종역')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">만종역</button>
+            <button type="button" onclick="setDestinationInput('원주시외버스터미널')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">시외버스터미널</button>
+            <button type="button" onclick="setDestinationInput('단계동/시내')" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">단계동/시내</button>
           </div>
-          <p id="fareEstimateText" class="mt-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg">
+          <p id="fareEstimateText" class="mt-2 text-xs font-medium text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1.5 rounded-lg">
             💡 예상 총 요금 약 11,000원 (4인 탑승 시 1인당 약 2,750원)
           </p>
         </div>
@@ -215,12 +234,12 @@
         <!-- 희망 출발 시각 & 모집 인원 -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">희망 출발 시각</label>
-            <input type="time" id="inputTargetTime" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:border-indigo-500 focus:outline-none" />
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">희망 출발 시각</label>
+            <input type="time" id="inputTargetTime" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-sm font-medium focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">모집 총원 (본인 포함)</label>
-            <select id="inputMaxPeople" onchange="updateFareEstimate()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:border-indigo-500 focus:outline-none">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">모집 총원</label>
+            <select id="inputMaxPeople" onchange="updateFareEstimate()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-sm font-medium focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none">
               <option value="4" selected>4명 (최대 절약)</option>
               <option value="3">3명</option>
               <option value="2">2명</option>
@@ -230,17 +249,17 @@
 
         <!-- 오픈채팅 링크 또는 연락처 -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">카카오톡 오픈채팅방 링크 (또는 연락처)</label>
-          <input type="text" id="inputContact" required placeholder="https://open.kakao.com/o/... 또는 인스타/연락처" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">오픈채팅방 링크 (또는 연락처)</label>
+          <input type="text" id="inputContact" required placeholder="https://open.kakao.com/o/... 또는 연락처" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-sm focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none" />
           <p class="mt-1 text-[11px] text-slate-400">※ 동승 참여 버튼을 누른 학생들에게만 링크가 공개됩니다.</p>
         </div>
 
         <div class="pt-2 flex gap-2">
-          <button type="button" onclick="closeCreateModal()" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 transition">
+          <button type="button" onclick="closeCreateModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition">
             취소
           </button>
-          <button type="submit" id="submitPotBtn" class="flex-2 w-2/3 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
-            등록 완료하기
+          <button type="submit" id="submitPotBtn" class="w-2/3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+            등록하기
           </button>
         </div>
       </form>
@@ -248,18 +267,18 @@
   </div>
 
   <!-- [모달 2] 동승 참여 완료 및 오픈채팅 링크 안내 모달 -->
-  <div id="joinSuccessModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl text-center">
-      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-3">
+  <div id="joinSuccessModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-3xl p-6 shadow-2xl text-center">
+      <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mx-auto mb-3">
         🎉
       </div>
-      <h3 class="text-lg font-extrabold text-slate-900">동승 팟 참여가 완료되었습니다!</h3>
-      <p class="text-xs text-slate-500 mt-1">아래 오픈채팅방으로 입장해 출발 위치를 맞춰보세요.</p>
+      <h3 class="text-base font-extrabold text-slate-900 dark:text-white">동승 팟 참여 완료</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">아래 오픈채팅방으로 입장해 출발 위치를 맞춰보세요.</p>
 
-      <div class="mt-4 p-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-left">
-        <span class="text-[11px] font-bold text-slate-500 block mb-1">방장 연락처 / 오픈채팅 링크</span>
+      <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left">
+        <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">방장 연락처 / 오픈채팅 링크</span>
         <div class="flex items-center justify-between gap-2">
-          <code id="joinedContactText" class="text-xs font-bold text-indigo-700 break-all"></code>
+          <code id="joinedContactText" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 break-all"></code>
           <button onclick="copyContactLink()" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 active:scale-95 transition">
             복사
           </button>
@@ -267,10 +286,10 @@
       </div>
 
       <div class="mt-5 flex gap-2">
-        <a id="openChatAnchor" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs transition">
-          카카오톡 바로 열기
+        <a id="openChatAnchor" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs transition">
+          카카오톡 열기
         </a>
-        <button onclick="closeJoinModal()" class="flex-1 py-3 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition">
+        <button onclick="closeJoinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-bold text-xs hover:bg-slate-800 dark:hover:bg-slate-600 transition">
           확인
         </button>
       </div>
@@ -278,58 +297,86 @@
   </div>
 
   <!-- [모달 3] 실제 TAGO API 키 & 구글 Apps Script URL 설정 모달 -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="text-base font-extrabold text-slate-900">⚙️ 실서비스 API &amp; 구글 시트 연동</h3>
-        <button onclick="closeSettingsModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">✕</button>
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">API &amp; 구글 시트 연동</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
       </div>
 
       <div class="mt-4 space-y-4 text-xs">
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed">
-          값을 비워두면 브라우저 내장 <strong>데모 시뮬레이션 데이터</strong>로 동작합니다. 발급받은 키와 URL을 입력하면 즉시 실시간 공공데이터와 구글 시트에 연동됩니다.
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 leading-relaxed">
+          값을 비워두면 내장 <strong>데모 시뮬레이션 데이터</strong>로 동작합니다. 키와 URL을 입력하면 즉시 실서비스로 전환됩니다.
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">1. Google Apps Script 웹 앱 URL (구글 시트 DB)</label>
-          <input type="url" id="settingGasUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:border-indigo-500 focus:outline-none" />
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">1. Google Apps Script 웹 앱 URL</label>
+          <input type="url" id="settingGasUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-xs focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">2. 공공데이터포털 TAGO 일반 인증키 (Decoding)</label>
-          <input type="text" id="settingTagoKey" placeholder="공공데이터포털에서 발급받은 인증키 입력" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:border-indigo-500 focus:outline-none" />
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">2. 공공데이터포털 TAGO 일반 인증키</label>
+          <input type="text" id="settingTagoKey" placeholder="공공데이터포털 인증키(Decoding) 입력" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-xs focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div class="pt-2 flex gap-2">
-          <button onclick="resetDemoSettings()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50">
+          <button onclick="resetDemoSettings()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-50 dark:hover:bg-slate-800">
             데모 초기화
           </button>
-          <button onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm">
-            저장 및 실시간 연동 적용
+          <button onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
+            저장 및 적용
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 하단 토스트 메시지 박스 (alert 대체) -->
-  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900/95 text-white text-xs font-semibold shadow-lg transition-opacity">
+  <!-- [모달 4] 정류장 추가 모달 -->
+  <div id="addStopModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">정류장 추가</h3>
+        <button onclick="closeAddStopModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <form onsubmit="handleAddStop(event)" class="mt-4 space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">정류장 이름 *</label>
+          <input type="text" id="newStopName" required placeholder="예: 매지리 입구, 원주역 정류장" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">방면 설명</label>
+          <input type="text" id="newStopDesc" placeholder="예: 시내·터미널 방면" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">TAGO 정류소 ID (선택)</label>
+          <input type="text" id="newStopNodeId" placeholder="비워두면 데모/임의 ID로 자동 생성" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeAddStopModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-50 dark:hover:bg-slate-800">
+            취소
+          </button>
+          <button type="submit" class="w-2/3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
+            정류장 추가하기
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <script>
-    /**
-     * ============================================================================
-     * 1. 전역 상태 및 원주시 흥업면 기준 데이터 설정
-     * ============================================================================
-     */
-    const CITY_CODE_WONJU = '32020'; // 공공데이터포털 TAGO 강원 원주시 코드
+  <!-- 하단 토스트 메시지 박스 (alert 대체) -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg border border-slate-700"></div>
 
-    // 흥업 주요 정류장 목록 (실제 TAGO nodeId로 교체 가능)
-    const BUS_STOPS = [
-      { id: 'WJB251000101', name: '연세대 정문', desc: '원주역·시내 방면' },
-      { id: 'WJB251000102', name: '한라대 정문', desc: '터미널·단계동 방면' },
-      { id: 'WJB251000103', name: '강릉원주대 정문', desc: '원주역·만종역 방면' },
-      { id: 'WJB251000104', name: '흥업사거리', desc: '시내 방면 환승' }
+  <script>
+    const CITY_CODE_WONJU = '32020';
+
+    // 흥업 주요 정류장 기본 목록
+    const DEFAULT_BUS_STOPS = [
+      { id: 'WJB251000101', name: '연세대 정문', desc: '원주역·시내 방면', isCustom: false },
+      { id: 'WJB251000102', name: '한라대 정문', desc: '터미널·단계동 방면', isCustom: false },
+      { id: 'WJB251000103', name: '강릉원주대 정문', desc: '원주역·만종역 방면', isCustom: false },
+      { id: 'WJB251000104', name: '흥업사거리', desc: '시내 방면 환승', isCustom: false }
     ];
 
     // 목적지별 예상 택시 요금 (원)
@@ -340,10 +387,16 @@
       '단계동/시내': 9000
     };
 
+    const savedCustomStops = JSON.parse(localStorage.getItem('taxipot_custom_stops') || '[]');
+    const initialStops = [...DEFAULT_BUS_STOPS, ...savedCustomStops];
+
     // 앱 상태 객체
     let state = {
-      selectedStopId: BUS_STOPS[0].id,
-      statusFilter: 'OPEN', // 'OPEN' | 'ALL'
+      stops: initialStops,
+      favoriteStopIds: JSON.parse(localStorage.getItem('taxipot_fav_stops') || '["WJB251000101"]'),
+      favoritePotIds: JSON.parse(localStorage.getItem('taxipot_fav_pots') || '[]'),
+      selectedStopId: initialStops[0].id,
+      statusFilter: 'OPEN', // 'OPEN' | 'FAV' | 'ALL'
       destFilter: 'ALL',
       gasUrl: localStorage.getItem('heungeop_gas_url') || '',
       tagoKey: localStorage.getItem('heungeop_tago_key') || '',
@@ -358,6 +411,11 @@
      * ============================================================================
      */
     window.onload = function () {
+      // 즐겨찾기된 정류장이 있으면 첫 화면에서 우선 선택
+      const firstFavStop = state.stops.find(s => state.favoriteStopIds.includes(s.id));
+      if (firstFavStop) {
+        state.selectedStopId = firstFavStop.id;
+      }
       updateModeBadge();
       setDefaultTimeInput();
       renderStopButtons();
@@ -368,12 +426,17 @@
     function updateModeBadge() {
       const badge = document.getElementById('modeBadge');
       if (state.gasUrl || state.tagoKey) {
-        badge.textContent = '실시간 연동됨';
-        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        badge.textContent = '실시간 연동';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60';
       } else {
         badge.textContent = '데모 모드';
-        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60';
       }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('taxipot_theme', isDark ? 'dark' : 'light');
     }
 
     function setDefaultTimeInput() {
@@ -391,20 +454,120 @@
      */
     function renderStopButtons() {
       const container = document.getElementById('stopSelector');
-      container.innerHTML = BUS_STOPS.map(stop => {
+      // 즐겨찾기된 정류장을 앞쪽으로 정렬
+      const sortedStops = [...state.stops].sort((a, b) => {
+        const aFav = state.favoriteStopIds.includes(a.id) ? 1 : 0;
+        const bFav = state.favoriteStopIds.includes(b.id) ? 1 : 0;
+        return bFav - aFav;
+      });
+
+      const stopButtonsHtml = sortedStops.map(stop => {
         const isSelected = stop.id === state.selectedStopId;
+        const isFav = state.favoriteStopIds.includes(stop.id);
         return `
-          <button onclick="selectStop('${stop.id}')"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex flex-col items-start border ${
+          <div onclick="selectStop('${stop.id}')" role="button" tabindex="0"
+            class="group cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex flex-col items-start border shrink-0 ${
               isSelected
-                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                ? 'bg-slate-900 dark:bg-indigo-600 text-white border-slate-900 dark:border-indigo-600'
+                : 'bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800'
             }">
-            <span>${stop.name}</span>
-            <span class="text-[10px] font-normal ${isSelected ? 'text-slate-300' : 'text-slate-400'}">${stop.desc}</span>
-          </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleFavoriteStop(event, '${stop.id}')" title="정류장 즐겨찾기"
+                class="text-xs leading-none transition hover:scale-125 ${isFav ? 'text-amber-400' : isSelected ? 'text-slate-400 hover:text-amber-300' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">
+                ${isFav ? '★' : '☆'}
+              </button>
+              <span>${stop.name}</span>
+              ${stop.isCustom ? `
+                <button type="button" onclick="deleteCustomStop(event, '${stop.id}')" title="추가한 정류장 삭제"
+                  class="ml-0.5 text-[10px] opacity-60 hover:opacity-100 px-1 rounded hover:bg-rose-500 hover:text-white transition">
+                  ✕
+                </button>
+              ` : ''}
+            </div>
+            <span class="text-[10px] font-normal pl-4 ${isSelected ? 'text-slate-300 dark:text-indigo-200' : 'text-slate-400 dark:text-slate-500'}">${stop.desc}</span>
+          </div>
         `;
       }).join('');
+
+      const addButtonHtml = `
+        <button type="button" onclick="openAddStopModal()"
+          class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition flex items-center gap-1">
+          <span>+ 정류장 추가</span>
+        </button>
+      `;
+
+      container.innerHTML = stopButtonsHtml + addButtonHtml;
+    }
+
+    function toggleFavoriteStop(event, stopId) {
+      event.stopPropagation();
+      if (state.favoriteStopIds.includes(stopId)) {
+        state.favoriteStopIds = state.favoriteStopIds.filter(id => id !== stopId);
+        showToast('정류장 즐겨찾기가 해제되었습니다.');
+      } else {
+        state.favoriteStopIds.push(stopId);
+        showToast('즐겨찾는 정류장으로 등록되었습니다.');
+      }
+      localStorage.setItem('taxipot_fav_stops', JSON.stringify(state.favoriteStopIds));
+      renderStopButtons();
+    }
+
+    function openAddStopModal() {
+      const modal = document.getElementById('addStopModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddStopModal() {
+      const modal = document.getElementById('addStopModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAddStop(event) {
+      event.preventDefault();
+      const name = document.getElementById('newStopName').value.trim();
+      const desc = document.getElementById('newStopDesc').value.trim() || '사용자 추가 정류장';
+      const nodeIdInput = document.getElementById('newStopNodeId').value.trim();
+
+      if (!name) return;
+
+      const newStop = {
+        id: nodeIdInput || ('CUSTOM_' + Date.now()),
+        name,
+        desc,
+        isCustom: true
+      };
+
+      state.stops.push(newStop);
+      const customOnly = state.stops.filter(s => s.isCustom);
+      localStorage.setItem('taxipot_custom_stops', JSON.stringify(customOnly));
+
+      state.selectedStopId = newStop.id;
+      document.getElementById('newStopName').value = '';
+      document.getElementById('newStopDesc').value = '';
+      document.getElementById('newStopNodeId').value = '';
+
+      closeAddStopModal();
+      renderStopButtons();
+      refreshBusInfo();
+      showToast(`'${name}' 정류장이 추가되었습니다.`);
+    }
+
+    function deleteCustomStop(event, stopId) {
+      event.stopPropagation();
+      state.stops = state.stops.filter(s => s.id !== stopId);
+      state.favoriteStopIds = state.favoriteStopIds.filter(id => id !== stopId);
+      const customOnly = state.stops.filter(s => s.isCustom);
+      localStorage.setItem('taxipot_custom_stops', JSON.stringify(customOnly));
+      localStorage.setItem('taxipot_fav_stops', JSON.stringify(state.favoriteStopIds));
+
+      if (state.selectedStopId === stopId) {
+        state.selectedStopId = state.stops[0].id;
+        refreshBusInfo();
+      }
+      renderStopButtons();
+      showToast('추가된 정류장이 삭제되었습니다.');
     }
 
     function selectStop(stopId) {
@@ -478,7 +641,7 @@
 
       if (!buses || buses.length === 0) {
         container.innerHTML = `
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
             현재 도착 예정인 버스 정보가 없습니다. (막차 종료 또는 배차 대기)
           </div>
         `;
@@ -490,21 +653,21 @@
       container.innerHTML = buses.map(bus => {
         const isLongWait = bus.arrTimeMin >= 20;
         return `
-          <div class="flex items-center justify-between p-3 rounded-xl border ${isLongWait ? 'bg-rose-50/50 border-rose-200' : 'bg-slate-50 border-slate-200/70'}">
+          <div class="flex items-center justify-between p-3 rounded-xl border ${isLongWait ? 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-200/80 dark:border-rose-900/50' : 'bg-slate-50/80 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800'}">
             <div class="flex items-center gap-3">
-              <span class="px-2.5 py-1 rounded-lg font-extrabold text-sm ${isLongWait ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">
+              <span class="px-2.5 py-1 rounded-lg font-extrabold text-xs ${isLongWait ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">
                 ${bus.routeNo}번
               </span>
               <div>
-                <p class="text-xs font-bold text-slate-800">${bus.dest}</p>
-                <p class="text-[11px] text-slate-500">${bus.prevStationCnt}정거장 전</p>
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-200">${bus.dest}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${bus.prevStationCnt}정거장 전</p>
               </div>
             </div>
             <div class="text-right">
-              <span class="text-sm font-extrabold ${isLongWait ? 'text-rose-600' : 'text-emerald-700'}">
+              <span class="text-xs sm:text-sm font-extrabold ${isLongWait ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}">
                 ${bus.arrTimeMin}분 후 도착
               </span>
-              ${isLongWait ? '<span class="block text-[10px] font-bold text-rose-500">배차 대기 길음</span>' : ''}
+              ${isLongWait ? '<span class="block text-[10px] font-semibold text-rose-500 dark:text-rose-400">대기 길음</span>' : ''}
             </div>
           </div>
         `;
@@ -513,7 +676,7 @@
       // 2단계 기능: 가장 빠른 버스가 20분 이상 남았을 때 택시 팟 유도 배너 노출
       const fastestMin = buses[0].arrTimeMin;
       if (fastestMin >= 20) {
-        const currentStop = BUS_STOPS.find(s => s.id === state.selectedStopId)?.name || '연세대 정문';
+        const currentStop = state.stops.find(s => s.id === state.selectedStopId)?.name || '연세대 정문';
         alertBanner.classList.remove('hidden');
         alertText.textContent = `다음 버스(${buses[0].routeNo}번)까지 ${fastestMin}분 남았습니다! 지금 '${currentStop}' 출발 택시 팟을 모으면 1인당 약 2,750원에 이동할 수 있어요.`;
       } else {
@@ -573,7 +736,7 @@
     async function loadTaxiPots() {
       const container = document.getElementById('potListContainer');
       container.innerHTML = `
-        <div class="p-8 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">
+        <div class="p-8 text-center text-xs text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
           동승 팟 목록을 불러오는 중입니다...
         </div>
       `;
@@ -607,20 +770,29 @@
       const container = document.getElementById('potListContainer');
       const countBadge = document.getElementById('potCountBadge');
 
-      const filtered = state.pots.filter(pot => {
-        const matchStatus = state.statusFilter === 'ALL' || pot.status === '모집중';
-        const matchDest = state.destFilter === 'ALL' || pot.destination === state.destFilter;
-        return matchStatus && matchDest;
-      });
+      const filtered = state.pots
+        .filter(pot => {
+          const matchStatus =
+            state.statusFilter === 'ALL' ||
+            (state.statusFilter === 'OPEN' && pot.status === '모집중') ||
+            (state.statusFilter === 'FAV' && state.favoritePotIds.includes(pot.id));
+          const matchDest = state.destFilter === 'ALL' || pot.destination === state.destFilter;
+          return matchStatus && matchDest;
+        })
+        .sort((a, b) => {
+          const aFav = state.favoritePotIds.includes(a.id) ? 1 : 0;
+          const bFav = state.favoritePotIds.includes(b.id) ? 1 : 0;
+          return bFav - aFav;
+        });
 
       const openCount = state.pots.filter(p => p.status === '모집중').length;
       countBadge.textContent = `모집중 ${openCount}건`;
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="p-8 text-center bg-white rounded-2xl border border-slate-200 space-y-2">
-            <p class="text-sm font-bold text-slate-700">조건에 맞는 택시 팟이 없습니다 🚕</p>
-            <p class="text-xs text-slate-400">우측 하단 '택시 팟 모집하기' 버튼으로 첫 번째 팟을 열어보세요!</p>
+          <div class="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-1.5">
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-300">조건에 맞는 택시 팟이 없습니다</p>
+            <p class="text-xs text-slate-400 dark:text-slate-500">우측 하단 '팟 모집하기' 버튼으로 첫 번째 팟을 열어보세요.</p>
           </div>
         `;
         return;
@@ -629,44 +801,51 @@
       container.innerHTML = filtered.map(pot => {
         const isClosed = pot.status !== '모집중' || Number(pot.current_people) >= Number(pot.max_people);
         const isJoined = state.joinedPotIds.includes(pot.id);
+        const isFavPot = state.favoritePotIds.includes(pot.id);
         const knownFare = FARE_TABLE[pot.destination];
         const perPersonFare = knownFare
           ? `1인당 약 ${Math.round(knownFare / Number(pot.max_people)).toLocaleString()}원`
-          : `미터기 요금 1/${pot.max_people} 정산`;
+          : `미터기 1/${pot.max_people} 정산`;
         const remainSeats = Math.max(0, Number(pot.max_people) - Number(pot.current_people));
 
         return `
-          <article class="bg-white rounded-2xl p-4 sm:p-5 border transition ${isClosed ? 'border-slate-200/70 opacity-75' : 'border-slate-200 shadow-xs hover:border-indigo-300'}">
-            <div class="flex items-start justify-between gap-2">
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 border transition ${isClosed ? 'border-slate-200/60 dark:border-slate-800/60 opacity-70' : isFavPot ? 'border-amber-300 dark:border-amber-700/70' : 'border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'}">
+            <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${
-                  isClosed ? 'bg-slate-200 text-slate-600' : 'bg-indigo-100 text-indigo-700'
+                <button type="button" onclick="toggleFavoritePot('${pot.id}')" title="택시 팟 즐겨찾기"
+                  class="text-sm leading-none transition hover:scale-125 ${isFavPot ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">
+                  ${isFavPot ? '★' : '☆'}
+                </button>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                  isClosed
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                    : 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400'
                 }">
-                  ${isClosed ? '마감됨' : `모집중 · ${remainSeats}자리 남음`}
+                  ${isClosed ? '마감됨' : `${remainSeats}자리 남음`}
                 </span>
-                <span class="text-sm font-extrabold text-slate-900">
-                  ⏰ ${pot.target_time} 출발
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                  ${pot.target_time} 출발
                 </span>
               </div>
-              <span class="text-[11px] font-semibold text-slate-400">
+              <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">
                 ${perPersonFare}
               </span>
             </div>
 
-            <div class="mt-3 flex items-center gap-2 text-sm font-bold text-slate-800 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-100">
-              <span class="text-indigo-600">📍 ${pot.departure}</span>
-              <span class="text-slate-400">→</span>
-              <span class="text-slate-900">🏁 ${pot.destination}</span>
+            <div class="mt-2.5 flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-xl">
+              <span class="text-indigo-600 dark:text-indigo-400">${pot.departure}</span>
+              <span class="text-slate-400 dark:text-slate-500">→</span>
+              <span class="text-slate-900 dark:text-white">${pot.destination}</span>
             </div>
 
-            <div class="mt-3.5 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-slate-600">
-                  인원 ${pot.current_people} / ${pot.max_people}명
+            <div class="mt-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  ${pot.current_people}/${pot.max_people}명
                 </span>
-                <div class="flex gap-1 ml-1">
+                <div class="flex gap-1">
                   ${Array.from({ length: Number(pot.max_people) }).map((_, idx) => `
-                    <span class="w-2.5 h-2.5 rounded-full ${idx < Number(pot.current_people) ? 'bg-indigo-600' : 'bg-slate-200'}"></span>
+                    <span class="w-2 h-2 rounded-full ${idx < Number(pot.current_people) ? 'bg-indigo-600 dark:bg-indigo-500' : 'bg-slate-200 dark:bg-slate-700'}"></span>
                   `).join('')}
                 </div>
               </div>
@@ -674,15 +853,15 @@
               ${
                 isJoined
                   ? `<button onclick="showContactModal('${String(pot.contact_link).replace(/'/g, "\\'")}')"
-                      class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                      채팅방 링크 보기
+                      class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                      채팅방 보기
                     </button>`
                   : isClosed
-                    ? `<button disabled class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed">
-                        모집 마감
+                    ? `<button disabled class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-xs font-bold cursor-not-allowed">
+                        마감
                       </button>`
                     : `<button onclick="joinTaxiPot('${pot.id}')"
-                        class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold shadow-xs active:scale-95 transition">
+                        class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-xs font-bold active:scale-95 transition">
                         함께 타기 +1
                       </button>`
               }
@@ -792,7 +971,7 @@
           state.joinedPotIds.push(potId);
           localStorage.setItem('heungeop_joined_ids', JSON.stringify(state.joinedPotIds));
         }
-
+        renderTaxiPots();
         showContactModal(pot.contact_link);
       } catch (err) {
         console.error('동승 참여 오류:', err);
@@ -800,18 +979,30 @@
       }
     }
 
+    function toggleFavoritePot(potId) {
+      if (state.favoritePotIds.includes(potId)) {
+        state.favoritePotIds = state.favoritePotIds.filter(id => id !== potId);
+        showToast('택시 팟 즐겨찾기가 해제되었습니다.');
+      } else {
+        state.favoritePotIds.push(potId);
+        showToast('택시 팟이 즐겨찾기에 고정되었습니다.');
+      }
+      localStorage.setItem('taxipot_fav_pots', JSON.stringify(state.favoritePotIds));
+      renderTaxiPots();
+    }
+
     function setFilter(status) {
       state.statusFilter = status;
       const openBtn = document.getElementById('filterOpenBtn');
+      const favBtn = document.getElementById('filterFavBtn');
       const allBtn = document.getElementById('filterAllBtn');
 
-      if (status === 'OPEN') {
-        openBtn.className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition';
-        allBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
-      } else {
-        allBtn.className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition';
-        openBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
-      }
+      const activeClass = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs transition';
+      const inactiveClass = 'text-xs font-medium px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+
+      openBtn.className = status === 'OPEN' ? activeClass : inactiveClass;
+      favBtn.className = status === 'FAV' ? activeClass : inactiveClass;
+      allBtn.className = status === 'ALL' ? activeClass : inactiveClass;
       renderTaxiPots();
     }
 
@@ -819,9 +1010,9 @@
       state.destFilter = dest;
       document.querySelectorAll('.dest-chip').forEach(btn => {
         if (btn.dataset.dest === dest) {
-          btn.className = 'dest-chip active px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-white whitespace-nowrap transition';
+          btn.className = 'dest-chip active px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 dark:bg-indigo-600 text-white whitespace-nowrap transition';
         } else {
-          btn.className = 'dest-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition';
+          btn.className = 'dest-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap transition';
         }
       });
       renderTaxiPots();
@@ -864,7 +1055,7 @@
     }
 
     function openCreateModalWithPreset() {
-      const currentStop = BUS_STOPS.find(s => s.id === state.selectedStopId)?.name;
+      const currentStop = state.stops.find(s => s.id === state.selectedStopId)?.name;
       if (currentStop) {
         document.getElementById('inputDeparture').value = currentStop;
       }
