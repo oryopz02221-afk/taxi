@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>택시팟</title>
+  <title>택시팟 - 함께 타는 택시 동승 매칭</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230F2137'/%3E%3Ccircle cx='30' cy='34' r='9' fill='%2334A853'/%3E%3Ccircle cx='54' cy='28' r='8' fill='%23FBBC05'/%3E%3Ccircle cx='72' cy='36' r='8' fill='%23F26D5B'/%3E%3Cpath d='M18 56 L30 42 H62 L78 54 V70 H18 Z' fill='%23FFC107'/%3E%3Crect x='39' y='35' width='14' height='7' rx='2' fill='%23FFD54F'/%3E%3Ccircle cx='25' cy='62' r='4' fill='%23FFF'/%3E%3Ccircle cx='48' cy='62' r='4' fill='%23FFF'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -34,19 +35,71 @@
 
   <!-- 보더리스 미니멀 상단 헤더 -->
   <header class="sticky top-0 z-30 bg-[#F7F8FA]/90 dark:bg-zinc-950/90 backdrop-blur-md transition-colors">
-    <div class="max-w-xl lg:max-w-5xl mx-auto px-4 sm:px-6 pt-4 sm:pt-5 pb-3 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight">
-            택시팟
-          </h1>
-          <span id="modeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100/80 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 shrink-0">
-            데모 모드
-          </span>
+    <div class="max-w-xl lg:max-w-5xl mx-auto px-4 sm:px-6 pt-3.5 sm:pt-4 pb-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- 택시팟 앱 아이콘 로고 (SVG) -->
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#0F2137] shadow-sm flex items-center justify-center shrink-0 overflow-hidden ring-1 ring-black/5 dark:ring-white/10">
+          <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="택시팟 로고">
+            <!-- 다크 네이비 배경 -->
+            <rect width="120" height="120" rx="26" fill="#0F2137"/>
+            <!-- 상단 말풍선 & 핀 -->
+            <ellipse cx="42" cy="23" rx="11" ry="8" fill="#34A853"/>
+            <path d="M36 29 L33 34 L41 30 Z" fill="#34A853"/>
+            <path d="M60 11 C55.5 11 52 14.5 52 19 C52 25 60 32 60 32 C60 32 68 25 68 19 C68 14.5 64.5 11 60 11 Z" fill="#FBBF24"/>
+            <circle cx="60" cy="19" r="3" fill="#0F2137"/>
+            <ellipse cx="83" cy="26" rx="10" ry="7.5" fill="#F58A1F"/>
+            <path d="M77 32 L74 36 L81 33 Z" fill="#F58A1F"/>
+            <!-- 탑승객 실루엣 (초록 / 노랑 / 코랄 / 파랑) -->
+            <circle cx="24" cy="40" r="7.5" fill="#34A853"/>
+            <path d="M14 64 C14 53 20 49 26 49 C31 49 35 53 35 62 Z" fill="#34A853"/>
+            <circle cx="71" cy="37" r="6.5" fill="#FBBF24"/>
+            <path d="M62 56 C62 47 67 44 72 44 C76 44 80 47 80 56 Z" fill="#FBBF24"/>
+            <circle cx="91" cy="43" r="6.5" fill="#F26D5B"/>
+            <path d="M97 42 C101 44 102 49 99 52 C96 51 95 47 97 42 Z" fill="#F26D5B"/>
+            <path d="M81 62 C81 53 86 50 91 50 C96 50 100 53 100 62 Z" fill="#F26D5B"/>
+            <!-- 택시 갓등 -->
+            <rect x="46" y="36" width="22" height="10" rx="3" fill="#FBBF24"/>
+            <text x="57" y="43.5" text-anchor="middle" fill="#0F2137" font-size="6.5" font-weight="900" font-family="sans-serif">택시</text>
+            <!-- 택시 차체 -->
+            <path d="M27 58 L39 45 H71 L83 56 L104 54 L102 72 L68 85 L18 78 L18 65 Z" fill="#FFC107"/>
+            <!-- 앞유리 -->
+            <path d="M35 57 L43 48 H66 L61 58 Z" fill="#FFFBEB"/>
+            <!-- 파란 탑승객 -->
+            <circle cx="75" cy="51" r="5.5" fill="#2B8AE2"/>
+            <path d="M67 66 C67 59 71 57 75 57 C79 57 82 59 82 66 Z" fill="#2B8AE2"/>
+            <!-- 측면 체크무늬 스트라이프 -->
+            <g fill="#0F2137">
+              <rect x="74" y="67" width="4" height="3.5" transform="skewY(-14)"/>
+              <rect x="82" y="67" width="4" height="3.5" transform="skewY(-14)"/>
+              <rect x="90" y="67" width="4" height="3.5" transform="skewY(-14)"/>
+              <rect x="78" y="70.5" width="4" height="3.5" transform="skewY(-14)"/>
+              <rect x="86" y="70.5" width="4" height="3.5" transform="skewY(-14)"/>
+              <rect x="94" y="70.5" width="4" height="3.5" transform="skewY(-14)"/>
+            </g>
+            <!-- 헤드라이트 & 그릴 -->
+            <circle cx="24" cy="70" r="4.5" fill="#FFFFFF"/>
+            <circle cx="57" cy="75" r="4.5" fill="#FFFFFF"/>
+            <rect x="33" y="71" width="17" height="4" rx="2" transform="rotate(8 33 71)" fill="#0F2137"/>
+            <!-- 하단 경로 점선 -->
+            <circle cx="38" cy="94" r="3.5" fill="#34A853"/>
+            <path d="M43 95 Q66 102 91 86" stroke="#34A853" stroke-width="2.5" stroke-dasharray="3 4" stroke-linecap="round"/>
+            <path d="M68 96 Q81 94 92 85" stroke="#F58A1F" stroke-width="2.5" stroke-dasharray="3 4" stroke-linecap="round"/>
+          </svg>
         </div>
-        <p id="headerSubInfo" class="text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 font-medium truncate">
-          연세대 정문 기준 · 출발 시각 3시간 뒤 자동 종료
-        </p>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight leading-tight flex items-center">
+              <span class="text-[#0F2137] dark:text-white">택시</span><span class="text-[#F58A1F]">팟</span>
+            </h1>
+            <span id="modeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100/80 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 shrink-0">
+              데모 모드
+            </span>
+          </div>
+          <p id="headerSubInfo" class="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 font-medium truncate">
+            연세대 정문 기준 · 출발 시각 3시간 뒤 자동 종료
+          </p>
+        </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
